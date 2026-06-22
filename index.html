@@ -1,0 +1,103 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Mini CRM - Client Lead Management</title>
+    <style>
+        body { font-family: 'Segoe UI', Arial, sans-serif; margin: 0; padding: 20px; background-color: #f5f7fb; color: #333; }
+        .container { max-width: 1000px; margin: 0 auto; }
+        h1 { color: #2c3e50; text-align: center; margin-bottom: 30px; }
+        .crm-grid { display: grid; grid-template-columns: 1fr 2fr; gap: 25px; }
+        @media (max-width: 768px) { .crm-grid { grid-template-columns: 1fr; } }
+        .card { background: white; padding: 20px; border-radius: 8px; box-shadow: 0 4px 6px rgba(0,0,0,0.05); }
+        .card h2 { margin-top: 0; color: #34495e; border-bottom: 2px solid #3498db; padding-bottom: 8px; }
+        .form-group { margin-bottom: 15px; }
+        .form-group label { display: block; margin-bottom: 5px; font-weight: bold; }
+        .form-group input, .form-group select { width: 100%; padding: 10px; border: 1px solid #ccc; border-radius: 4px; box-sizing: border-box; }
+        button { width: 100%; padding: 10px; background-color: #3498db; color: white; border: none; border-radius: 4px; font-size: 16px; cursor: pointer; font-weight: bold; }
+        button:hover { background-color: #2980b9; }
+        table { width: 100%; border-collapse: collapse; margin-top: 10px; }
+        th, td { padding: 12px; text-align: left; border-bottom: 1px solid #ddd; }
+        th { background-color: #ecf0f1; color: #2c3e50; }
+        .badge { padding: 5px 10px; border-radius: 12px; font-size: 12px; font-weight: bold; }
+        .status-new { background-color: #e3f2fd; color: #0d47a1; }
+        .status-contacted { background-color: #fff3e0; color: #e65100; }
+        .status-converted { background-color: #e8f5e9; color: #1b5e20; }
+        .status-select { padding: 5px; border-radius: 4px; border: 1px solid #ccc; }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <h1>Client Lead Management System (Mini CRM)</h1>
+        <div class="crm-grid">
+            <div class="card">
+                <h2>Add New Lead</h2>
+                <form id="leadForm">
+                    <div class="form-group"><label>Client Name</label><input type="text" id="clientName" required placeholder="Enter name"></div>
+                    <div class="form-group"><label>Email Address</label><input type="email" id="clientEmail" required placeholder="Enter email"></div>
+                    <div class="form-group"><label>Lead Source</label>
+                        <select id="leadSource">
+                            <option value="Website Form">Website Form</option>
+                            <option value="LinkedIn">LinkedIn</option>
+                            <option value="Google Search">Google Search</option>
+                        </select>
+                    </div>
+                    <button type="submit">Save Lead</button>
+                </form>
+            </div>
+            <div class="card">
+                <h2>Active Leads</h2>
+                <div style="overflow-x: auto;">
+                    <table>
+                        <thead><tr><th>Name</th><th>Email</th><th>Source</th><th>Status</th><th>Action</th></tr></thead>
+                        <tbody id="leadsTableBody"></tbody>
+                    </table>
+                </div>
+            </div>
+        </div>
+    </div>
+    <script>
+        let leads = JSON.parse(localStorage.getItem('crm_leads')) || [];
+        const leadForm = document.getElementById('leadForm');
+        const leadsTableBody = document.getElementById('leadsTableBody');
+        function displayLeads() {
+            leadsTableBody.innerHTML = '';
+            leads.forEach((lead, index) => {
+                let badgeClass = 'status-new';
+                if(lead.status === 'Contacted') badgeClass = 'status-contacted';
+                if(lead.status === 'Converted') badgeClass = 'status-converted';
+                const row = document.createElement('tr');
+                row.innerHTML = `
+                    <td><strong>${lead.name}</strong></td>
+                    <td>${lead.email}</td>
+                    <td>${lead.source}</td>
+                    <td><span class="badge ${badgeClass}">${lead.status}</span></td>
+                    <td>
+                        <select class="status-select" onchange="updateStatus(${index}, this.value)">
+                            <option value="New" ${lead.status === 'New' ? 'selected' : ''}>New</option>
+                            <option value="Contacted" ${lead.status === 'Contacted' ? 'selected' : ''}>Contacted</option>
+                            <option value="Converted" ${lead.status === 'Converted' ? 'selected' : ''}>Converted</option>
+                        </select>
+                    </td>`;
+                leadsTableBody.appendChild(row);
+            });
+        }
+        leadForm.addEventListener('submit', function(e) {
+            e.preventDefault();
+            const name = document.getElementById('clientName').value;
+            const email = document.getElementById('clientEmail').value;
+            const source = document.getElementById('leadSource').value;
+            leads.push({ name, email, source, status: 'New' });
+            localStorage.setItem('crm_leads', JSON.stringify(leads));
+            leadForm.reset(); displayLeads();
+        });
+        function updateStatus(index, newStatus) {
+            leads[index].status = newStatus;
+            localStorage.setItem('crm_leads', JSON.stringify(leads));
+            displayLeads();
+        }
+        displayLeads();
+    </script>
+</body>
+</html>
